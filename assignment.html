@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Nested Checkboxes</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+      }
+      .category {
+        margin-top: 10px;
+      }
+      .items {
+        margin-left: 20px;
+      }
+      label {
+        display: block;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Nested Checkbox</h2>
+
+    <!-- Select All -->
+    <label>
+      <input type="checkbox" id="selectAll" />
+      Select All
+    </label>
+
+    <!-- Fruits Category -->
+    <div class="category">
+      <label>
+        <input
+          type="checkbox"
+          class="category-checkbox"
+          data-category="Fruits"
+        />
+        Fruits
+      </label>
+      <div class="items">
+        <label><input type="checkbox" class="fruit" /> Apple</label>
+        <label><input type="checkbox" class="fruit" /> Banana</label>
+        <label><input type="checkbox" class="fruit" /> Orange</label>
+      </div>
+    </div>
+
+    <!-- Vegetables Category -->
+    <div class="category">
+      <label>
+        <input
+          type="checkbox"
+          class="category-checkbox"
+          data-category="Vegetables"
+        />
+        Vegetables
+      </label>
+      <div class="items">
+        <label><input type="checkbox" class="vegetable" /> Broccoli</label>
+        <label><input type="checkbox" class="vegetable" /> Potato</label>
+      </div>
+    </div>
+
+    <script>
+      const selectAll = document.getElementById("selectAll");
+      const categoryCheckboxes =
+        document.querySelectorAll(".category-checkbox");
+      const fruits = document.querySelectorAll(".fruit");
+      const vegetables = document.querySelectorAll(".vegetable");
+
+      // Map category names to checkbox node lists
+      const categoryMap = {
+        fruits,
+        vegetables,
+      };
+
+      // Select All checkbox logic
+      selectAll.addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        categoryCheckboxes.forEach((cb) => {
+          cb.checked = checked;
+          cb.indeterminate = false;
+        });
+        [...fruits, ...vegetables].forEach((cb) => (cb.checked = checked));
+      });
+
+      // Category checkbox logic
+      categoryCheckboxes.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const category = cb.dataset.category.toLowerCase(); // data-category="Fruits" becomes "fruits"
+          const items = categoryMap[category];
+          items.forEach((item) => (item.checked = cb.checked));
+          cb.indeterminate = false;
+          updateSelectAll();
+        });
+      });
+
+      // Item checkbox logic
+      Object.entries(categoryMap).forEach(([category, items]) => {
+        items.forEach((item) => {
+          item.addEventListener("change", () => {
+            updateCategoryCheckbox(category, items);
+            updateSelectAll();
+          });
+        });
+      });
+
+      function updateCategoryCheckbox(category, items) {
+        const categoryBox = document.querySelector(
+          `.category-checkbox[data-category="${capitalize(category)}"]`
+        );
+        const allChecked = [...items].every((cb) => cb.checked);
+        const noneChecked = [...items].every((cb) => !cb.checked);
+        categoryBox.checked = allChecked;
+        categoryBox.indeterminate = !allChecked && !noneChecked;
+      }
+
+      function updateSelectAll() {
+        const allItems = [...fruits, ...vegetables];
+        const allChecked = allItems.every((cb) => cb.checked);
+        const noneChecked = allItems.every((cb) => !cb.checked);
+        selectAll.checked = allChecked;
+        selectAll.indeterminate = !allChecked && !noneChecked;
+      }
+
+      function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+    </script>
+  </body>
+</html>
